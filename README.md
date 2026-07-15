@@ -140,6 +140,89 @@ needle->setPixmap(original.transformed(transform));
 
 ---
 
+## React / TypeScript側での利用想定
+
+`screen.json` は値だけのプレーンなデータなので、Qt以外にもReact/TypeScript製のUIでそのまま利用できる。
+
+```ts
+// screen.json の型定義
+type Layer = {
+  id: string;
+  group: string | null;
+  type: "image";
+  src: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  visible: boolean;
+};
+
+type Screen = {
+  name: string;
+  canvas: { width: number; height: number };
+  layers: Layer[];
+};
+```
+
+```tsx
+// screen.json を読み込んでレイヤーを絶対配置で描画する例
+import screen from "./screens/home/screen.json";
+
+function ScreenView({ screen }: { screen: Screen }) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: screen.canvas.width,
+        height: screen.canvas.height,
+      }}
+    >
+      {screen.layers.map((layer) => (
+        <img
+          key={layer.id}
+          data-id={layer.id}
+          src={`./screens/${screen.name}/${layer.src}`}
+          alt={layer.id}
+          style={{
+            position: "absolute",
+            left: layer.x,
+            top: layer.y,
+            width: layer.w,
+            height: layer.h,
+            display: layer.visible ? "block" : "none",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+`needle_` などのプレフィックスを使えば、`id` で特定レイヤーを検索して回転・差し替えなどの動的制御も可能。
+
+```tsx
+// "needle_speed" レイヤーを角度に応じて回転させる例
+function Needle({ layer, angle }: { layer: Layer; angle: number }) {
+  return (
+    <img
+      src={`./screens/home/${layer.src}`}
+      style={{
+        position: "absolute",
+        left: layer.x,
+        top: layer.y,
+        width: layer.w,
+        height: layer.h,
+        transform: `rotate(${angle}deg)`,
+        transformOrigin: "center",
+      }}
+    />
+  );
+}
+```
+
+---
+
 ## レイヤーID命名規則
 
 | プレフィックス | 用途 |
