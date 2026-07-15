@@ -1,6 +1,6 @@
 # psd_exporter
 
-PSDファイルからレイヤーを個別PNG画像として切り出し、Qt向けの `screen.json` を自動生成するツール。
+PSDファイルからレイヤーを個別PNG画像として切り出し、Qt/React/TypeScriptなどで利用できる `screen.json` を自動生成するツール。
 
 ---
 
